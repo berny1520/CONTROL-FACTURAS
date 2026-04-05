@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Contable PRO | Google Sheets</title>
+  <style>
+    :root{
+      --bg1:#07111f;--bg2:#0f2038;--bg3:#16365e;--line:#dbe4ef;--text:#10243c;--muted:#5e718a;
+      --primary:#0f62fe;--accent:#13b0a5;--warn:#e79b16;--danger:#d64545;--success:#1d9b5f;
+      --shadow:0 12px 30px rgba(10,25,47,.18);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;color:var(--text);
+      background:radial-gradient(circle at top left, rgba(44,123,229,.22), transparent 28%),
+      radial-gradient(circle at top right, rgba(19,176,165,.18), transparent 24%),
+      linear-gradient(135deg, var(--bg1), var(--bg2) 50%, var(--bg3));min-height:100vh}
+    .shell{max-width:1500px;margin:0 auto;padding:24px}
+    .hero{border-radius:28px;background:linear-gradient(135deg, rgba(15,98,254,.95), rgba(15,32,56,.92) 55%, rgba(19,176,165,.88));color:#fff;box-shadow:0 18px 45px rgba(0,0,0,.25);padding:28px;margin-bottom:22px}
+    .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:center}
+    .title{font-size:34px;font-weight:800;margin:0 0 6px}.subtitle{margin:0;color:rgba(255,255,255,.88);line-height:1.5}
+    .hero-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+    .btn{border:none;border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.18s ease;box-shadow:var(--shadow)}
+    .btn:hover{transform:translateY(-1px)} .btn.primary{background:#fff;color:#0d3f8f}.btn.dark{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.18)}
+    .btn.success{background:linear-gradient(135deg,#1a8f5f,#16b07b);color:#fff}.btn.warn{background:linear-gradient(135deg,#d98d09,#f6ab2f);color:#fff}.btn.soft{background:#edf4ff;color:#0e55dd;box-shadow:none}
+    .grid-kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px}
+    .card{background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.65);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .kpi{padding:18px}.kpi .label{font-size:13px;color:var(--muted);font-weight:700;text-transform:uppercase}.kpi .value{font-size:28px;font-weight:800;margin-top:10px}
+    .kpi .band{height:8px;border-radius:999px;margin-top:14px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+    .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:22px}.section{padding:22px}.section h2{margin:0 0 6px;font-size:24px}.section p.lead{margin:0 0 18px;color:var(--muted)}
+    .form-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+    .field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:7px;text-transform:uppercase}
+    .field input,.field select,.field textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--text);font-size:14px;outline:none}
+    .field textarea{min-height:90px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8ab7ff;box-shadow:0 0 0 4px rgba(15,98,254,.12)}
+    .span-5{grid-column:span 5}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.mini-note{background:linear-gradient(135deg,#eef5ff,#f5fbff);border:1px solid #dbe8fb;border-radius:16px;padding:14px;font-size:13px;color:#46607c}
+    .filters{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:12px;margin:16px 0}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:#fff}
+    table{width:100%;border-collapse:collapse;font-size:14px;min-width:1180px}
+    thead th{background:linear-gradient(180deg,#eef5ff,#e7f0fb);color:#26415f;text-align:left;padding:14px;border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase}
+    tbody td{padding:13px 14px;border-bottom:1px solid #edf2f7;vertical-align:top} tbody tr:hover{background:#f8fbff}
+    .amount{font-weight:800;text-align:right}.tag{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .tag.ingreso{background:#e8fbf2;color:#16784d}.tag.egreso{background:#fff0f0;color:#bf3434}.status{display:inline-flex;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+    .st-pagado,.st-cobrado{background:#eaf9f1;color:#16784d}.st-pendiente{background:#fff7df;color:#9c6a00}.st-vencido{background:#ffeaea;color:#c33d3d}.st-abonado{background:#edf3ff;color:#325fd5}
+    .charts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}.chart-card{padding:18px}.chart-card h3{margin:0 0 4px;font-size:18px}.chart-card p{margin:0 0 12px;color:var(--muted);font-size:13px}
+    canvas{width:100%;height:260px;background:linear-gradient(180deg,#fbfdff,#f6faff);border:1px solid #edf3fa;border-radius:16px}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.legend span{display:flex;align-items:center;gap:8px;font-size:12px;color:#5d728c;font-weight:700}.dot{width:12px;height:12px;border-radius:999px;display:inline-block}
+    .statusbar{margin-top:10px;font-size:13px;color:#fff;opacity:.95}
+    .ok{color:#cffbe7}.bad{color:#ffd9d9}
+    @media (max-width:1280px){.grid-kpi{grid-template-columns:repeat(3,1fr)}.two-col{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(3,1fr)}.span-5{grid-column:span 3}}
+    @media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-actions{justify-content:flex-start}.grid-kpi{grid-template-columns:repeat(2,1fr)}.form-grid,.filters{grid-template-columns:1fr}.span-5{grid-column:span 1}.title{font-size:28px}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1 class="title">Sistema Contable PRO conectado a Google Sheets</h1>
+        <p class="subtitle">Registro de ingresos, egresos, facturas, compras, gastos e inversión, con sincronización online a Google Sheets y respaldo local.</p>
+        <div class="statusbar" id="estadoConexion">Estado: <span class="bad">sin configurar endpoint</span></div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" onclick="testConexion()">Probar conexión</button>
+        <button class="btn dark" onclick="window.print()">Imprimir</button>
+        <button class="btn success" onclick="exportCSV()">Exportar CSV</button>
+        <button class="btn warn" onclick="syncPendientes()">Sincronizar pendientes</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="grid-kpi">
+    <div class="card kpi"><div class="label">Ingresos</div><div class="value" id="kpiIngresos">$0</div><div class="band"></div></div>
+    <div class="card kpi"><div class="label">Egresos</div><div class="value" id="kpiEgresos">$0</div><div class="band"></div></div>
+    <div class="card kpi"><div class="label">Resultado</div><div class="value" id="kpiResultado">$0</div><div class="band"></div></div>
+    <div class="card kpi"><div class="label">Pendiente por cobrar</div><div class="value" id="kpiCobrar">$0</div><div class="band"></div></div>
+    <div class="card kpi"><div class="label">Pendiente por pagar</div><div class="value" id="kpiPagar">$0</div><div class="band"></div></div>
+    <div class="card kpi"><div class="label">Pendientes de sync</div><div class="value" id="kpiPendientes">0</div><div class="band"></div></div>
+  </section>
+
+  <section class="two-col">
+    <div class="card section">
+      <h2>Nuevo movimiento</h2>
+      <p class="lead">Guarda local y envía a Google Sheets cuando exista conexión.</p>
+      <form id="entryForm" class="form-grid">
+        <div class="field"><label>Empresa</label><select id="empresa"><option>ASEFORTMEC</option><option>IMPULSOWORK</option><option>OTRA</option></select></div>
+        <div class="field"><label>Tipo</label><select id="tipo" required><option value="">Seleccione</option><option>Ingreso</option><option>Egreso</option></select></div>
+        <div class="field"><label>Categoría</label><select id="categoria" required><option value="">Seleccione</option><option>Factura venta</option><option>Factura compra</option><option>Boleta honorarios</option><option>Gasto operacional</option><option>Inversión</option><option>Arriendo</option><option>Combustible</option><option>Repuesto</option><option>Remuneración</option><option>Capacitación</option><option>Servicio externo</option><option>Impuesto</option><option>Otro</option></select></div>
+        <div class="field"><label>Fecha documento</label><input id="fecha" type="date" required /></div>
+        <div class="field"><label>Fecha vencimiento</label><input id="vencimiento" type="date" /></div>
+        <div class="field"><label>N° documento</label><input id="documento" type="text" placeholder="FV-1001 / FC-310" /></div>
+        <div class="field"><label>Cliente / Proveedor</label><input id="tercero" type="text" required /></div>
+        <div class="field"><label>Centro de costo</label><input id="centroCosto" type="text" /></div>
+        <div class="field"><label>Medio de pago</label><select id="medioPago"><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Crédito</option><option>Cheque</option><option>Otro</option></select></div>
+        <div class="field"><label>Estado</label><select id="estado" required><option value="">Seleccione</option><option>Pagado</option><option>Cobrado</option><option>Pendiente</option><option>Vencido</option><option>Abonado</option></select></div>
+        <div class="field"><label>Monto neto</label><input id="neto" type="number" min="0" step="0.01" required /></div>
+        <div class="field"><label>IVA %</label><input id="iva" type="number" min="0" max="100" step="0.01" value="19" /></div>
+        <div class="field"><label>Monto IVA</label><input id="montoIva" type="number" readonly /></div>
+        <div class="field"><label>Monto total</label><input id="total" type="number" readonly /></div>
+        <div class="field"><label>Glosa breve</label><input id="detalleCorto" type="text" /></div>
+        <div class="field span-5"><label>Detalle / glosa completa</label><textarea id="detalle"></textarea></div>
+        <div class="field span-5"><label>URL Apps Script Web App</label><input id="apiUrl" type="text" placeholder="Pega aquí tu URL /exec de Google Apps Script" /></div>
+        <div class="toolbar span-5">
+          <button class="btn primary" type="submit">Guardar y sincronizar</button>
+          <button class="btn soft" type="button" onclick="resetForm()">Limpiar formulario</button>
+          <button class="btn soft" type="button" onclick="loadDemoData()">Cargar ejemplo</button>
+        </div>
+      </form>
+      <div class="mini-note" id="mensajeSync" style="margin-top:14px">Sin actividad aún.</div>
+    </div>
+
+    <div class="card section">
+      <h2>Resumen</h2>
+      <p class="lead">Sincronización y desempeño financiero del filtro actual.</p>
+      <div id="resumenCategoria"></div>
+    </div>
+  </section>
+
+  <section class="card section" style="margin-bottom:22px">
+    <h2>Libro de movimientos</h2>
+    <p class="lead">Los registros quedan con estado de sincronización local.</p>
+    <div class="filters">
+      <div class="field"><label>Buscar</label><input id="filtroTexto" type="text" oninput="refreshAll()" /></div>
+      <div class="field"><label>Empresa</label><select id="filtroEmpresa" onchange="refreshAll()"><option value="">Todas</option><option>ASEFORTMEC</option><option>IMPULSOWORK</option><option>OTRA</option></select></div>
+      <div class="field"><label>Tipo</label><select id="filtroTipo" onchange="refreshAll()"><option value="">Todos</option><option>Ingreso</option><option>Egreso</option></select></div>
+      <div class="field"><label>Categoría</label><select id="filtroCategoria" onchange="refreshAll()"><option value="">Todas</option></select></div>
+      <div class="field"><label>Estado</label><select id="filtroEstado" onchange="refreshAll()"><option value="">Todos</option><option>Pagado</option><option>Cobrado</option><option>Pendiente</option><option>Vencido</option><option>Abonado</option></select></div>
+      <div class="field"><label>Mes</label><input id="filtroMes" type="month" onchange="refreshAll()" /></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Empresa</th><th>Tipo</th><th>Categoría</th><th>N° Doc.</th><th>Tercero</th><th>Centro costo</th><th>Total</th><th>Estado</th><th>Sync</th><th>Acción</th></tr></thead>
+        <tbody id="movementsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="card chart-card"><h3>Resultado por categoría</h3><p>Ingreso positivo y egreso descontado.</p><canvas id="chartCategorias" width="600" height="260"></canvas><div class="legend"><span><i class="dot" style="background:#2c7be5"></i> Resultado neto</span></div></div>
+    <div class="card chart-card"><h3>Flujo mensual</h3><p>Comportamiento neto del periodo.</p><canvas id="chartMensual" width="600" height="260"></canvas><div class="legend"><span><i class="dot" style="background:#13b0a5"></i> Flujo neto</span></div></div>
+    <div class="card chart-card"><h3>Ingresos vs egresos</h3><p>Comparación del total filtrado.</p><canvas id="chartTipo" width="600" height="260"></canvas><div class="legend"><span><i class="dot" style="background:#1d9b5f"></i> Ingresos</span><span><i class="dot" style="background:#d64545"></i> Egresos</span></div></div>
+  </section>
+</div>
+
+<script>
+const STORAGE_KEY='contable_pro_sheet_data';
+const SETTINGS_KEY='contable_pro_sheet_settings';
+let movimientos=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let settings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
+
+const form=document.getElementById('entryForm');
+const netoInput=document.getElementById('neto');
+const ivaInput=document.getElementById('iva');
+const montoIvaInput=document.getElementById('montoIva');
+const totalInput=document.getElementById('total');
+const apiUrlInput=document.getElementById('apiUrl');
+apiUrlInput.value=settings.apiUrl||'';
+updateEstadoConexion();
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(movimientos)); }
+function saveSettings(){ settings.apiUrl=apiUrlInput.value.trim(); localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); updateEstadoConexion(); }
+apiUrlInput.addEventListener('change', saveSettings);
+function formatCLP(v){ return new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Number(v)||0); }
+function calculateTotal(){ const neto=Number(netoInput.value||0), iva=Number(ivaInput.value||0), montoIva=neto*iva/100, total=neto+montoIva; montoIvaInput.value=montoIva.toFixed(2); totalInput.value=total.toFixed(2); }
+netoInput.addEventListener('input', calculateTotal); ivaInput.addEventListener('input', calculateTotal);
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault(); saveSettings(); calculateTotal();
+  const item={id:crypto.randomUUID(),timestamp:new Date().toISOString(),empresa:empresa.value,tipo:tipo.value,categoria:categoria.value,fecha:fecha.value,vencimiento:vencimiento.value,documento:documento.value.trim(),tercero:tercero.value.trim(),centroCosto:centroCosto.value.trim(),medioPago:medioPago.value,estado:estado.value,neto:Number(neto.value||0),iva:Number(iva.value||0),montoIva:Number(montoIva.value||0),total:Number(total.value||0),detalleCorto:detalleCorto.value.trim(),detalle:detalle.value.trim(),sync:'pendiente'};
+  movimientos.unshift(item); save(); refreshAll(); setMensaje('Registro guardado localmente. Intentando sincronizar...', false); await syncItem(item.id); resetForm();
+});
+
+function resetForm(){ form.reset(); empresa.value='ASEFORTMEC'; iva.value=19; montoIvaInput.value=''; totalInput.value=''; apiUrlInput.value=settings.apiUrl||''; }
+function loadDemoData(){
+  const demo=[
+    {empresa:'ASEFORTMEC',tipo:'Ingreso',categoria:'Factura venta',fecha:'2026-03-02',vencimiento:'2026-03-30',documento:'FV-1001',tercero:'Cliente Minero A',centroCosto:'Capacitación',medioPago:'Transferencia',estado:'Cobrado',neto:3500000,iva:19,montoIva:665000,total:4165000,detalleCorto:'Capacitación operadores',detalle:'Factura por capacitación teórica y práctica.'},
+    {empresa:'ASEFORTMEC',tipo:'Egreso',categoria:'Repuesto',fecha:'2026-03-05',vencimiento:'2026-03-20',documento:'FC-204',tercero:'Proveedor Repuestos',centroCosto:'Mantenimiento',medioPago:'Transferencia',estado:'Pagado',neto:650000,iva:19,montoIva:123500,total:773500,detalleCorto:'Compra repuestos',detalle:'Compra de repuestos para equipos.'},
+    {empresa:'IMPULSOWORK',tipo:'Egreso',categoria:'Inversión',fecha:'2026-03-08',vencimiento:'2026-03-25',documento:'FC-310',tercero:'Proveedor Software',centroCosto:'Administración',medioPago:'Tarjeta',estado:'Pagado',neto:980000,iva:19,montoIva:186200,total:1166200,detalleCorto:'Licencia plataforma',detalle:'Implementación de plataforma de gestión.'},
+    {empresa:'IMPULSOWORK',tipo:'Ingreso',categoria:'Factura venta',fecha:'2026-03-14',vencimiento:'2026-04-14',documento:'FV-2003',tercero:'Empresa Cliente B',centroCosto:'OTEC',medioPago:'Transferencia',estado:'Pendiente',neto:2400000,iva:19,montoIva:456000,total:2856000,detalleCorto:'Curso operación segura',detalle:'Servicio OTEC curso operación segura.'}
+  ].map(d=>({...d,id:crypto.randomUUID(),timestamp:new Date().toISOString(),sync:'pendiente'}));
+  movimientos=[...demo,...movimientos]; save(); refreshAll(); setMensaje('Se cargó un set de ejemplo.', false);
+}
+function setMensaje(texto, ok=true){ const el=document.getElementById('mensajeSync'); el.textContent=texto; el.style.color=ok ? '#155d3b' : '#7a4a00'; el.style.background=ok ? '#eefcf4' : '#fff8e8'; el.style.borderColor=ok ? '#cdeedb' : '#f4e1a6'; }
+function updateEstadoConexion(){ const el=document.getElementById('estadoConexion'); if((settings.apiUrl||'').includes('/exec')) el.innerHTML='Estado: <span class="ok">endpoint configurado</span>'; else el.innerHTML='Estado: <span class="bad">sin configurar endpoint</span>'; }
+
+async function testConexion(){
+  saveSettings();
+  if(!(settings.apiUrl||'').includes('/exec')){ setMensaje('Debes pegar la URL /exec de Apps Script.', false); return; }
+  try{ const res=await fetch(settings.apiUrl+'?action=ping'); const data=await res.json(); if(data.ok) setMensaje('Conexión OK con Google Sheets.', true); else setMensaje('La conexión respondió, pero no fue válida.', false); }
+  catch(e){ setMensaje('No fue posible conectar con Apps Script. Revisa publicación y permisos.', false); }
+}
+
+async function syncItem(id){
+  saveSettings();
+  const item=movimientos.find(x=>x.id===id); if(!item) return;
+  if(!(settings.apiUrl||'').includes('/exec')){ item.sync='pendiente'; save(); refreshAll(); setMensaje('Registro guardado, pero falta configurar la URL /exec.', false); return; }
+  try{
+    const res=await fetch(settings.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'append', item})});
+    const data=await res.json();
+    if(data.ok){ item.sync='ok'; save(); refreshAll(); setMensaje('Registro sincronizado correctamente con Google Sheets.', true); }
+    else { item.sync='error'; save(); refreshAll(); setMensaje('No se pudo sincronizar el registro.', false); }
+  }catch(e){ item.sync='pendiente'; save(); refreshAll(); setMensaje('Sin conexión o Apps Script no disponible. Quedó pendiente.', false); }
+}
+async function syncPendientes(){ const pendientes=movimientos.filter(x=>x.sync!=='ok').map(x=>x.id); if(!pendientes.length){ setMensaje('No hay pendientes por sincronizar.', true); return; } for(const id of pendientes){ await syncItem(id); } }
+
+function exportCSV(){
+  const headers=['timestamp','empresa','fecha','vencimiento','tipo','categoria','documento','tercero','centroCosto','medioPago','estado','neto','iva','montoIva','total','detalleCorto','detalle','sync'];
+  const rows=movimientos.map(m=>headers.map(h=>JSON.stringify(m[h]??'')).join(','));
+  const csv=[headers.join(','),...rows].join('\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='libro_movimientos_contables.csv'; a.click(); URL.revokeObjectURL(url);
+}
+function getFilteredMovements(){
+  const texto=filtroTexto.value.toLowerCase(), emp=filtroEmpresa.value, t=filtroTipo.value, cat=filtroCategoria.value, est=filtroEstado.value, mes=filtroMes.value;
+  return movimientos.filter(m=>{ const full=[m.fecha,m.empresa,m.tipo,m.categoria,m.documento,m.tercero,m.centroCosto,m.estado,m.detalleCorto,m.detalle].join(' ').toLowerCase(); return (!texto||full.includes(texto))&&(!emp||m.empresa===emp)&&(!t||m.tipo===t)&&(!cat||m.categoria===cat)&&(!est||m.estado===est)&&(!mes||(m.fecha||'').startsWith(mes)); });
+}
+function buildCategoryFilter(){ const current=filtroCategoria.value, cats=[...new Set(movimientos.map(m=>m.categoria).filter(Boolean))].sort(); filtroCategoria.innerHTML='<option value="">Todas</option>'+cats.map(c=>`<option>${c}</option>`).join(''); if(cats.includes(current)) filtroCategoria.value=current; }
+function formatSync(s){ if(s==='ok') return '<span class="status st-cobrado">Sincronizado</span>'; if(s==='error') return '<span class="status st-vencido">Error</span>'; return '<span class="status st-pendiente">Pendiente</span>'; }
+function statusClass(s){ return {'Pagado':'st-pagado','Cobrado':'st-cobrado','Pendiente':'st-pendiente','Vencido':'st-vencido','Abonado':'st-abonado'}[s]||'st-pendiente'; }
+function renderTable(){
+  const data=getFilteredMovements();
+  movementsTable.innerHTML=!data.length?'<tr><td colspan="11" style="padding:18px;color:#69809c">Sin registros para el filtro aplicado.</td></tr>':data.map(m=>`<tr><td>${m.fecha||''}</td><td>${m.empresa||''}</td><td><span class="tag ${m.tipo==='Ingreso'?'ingreso':'egreso'}">${m.tipo}</span></td><td>${m.categoria||''}</td><td>${m.documento||'-'}</td><td>${m.tercero||''}</td><td>${m.centroCosto||'-'}</td><td class="amount">${formatCLP(m.total)}</td><td><span class="status ${statusClass(m.estado)}">${m.estado}</span></td><td>${formatSync(m.sync)}</td><td><button class="btn soft" style="padding:8px 12px" onclick="syncItem('${m.id}')">Sync</button></td></tr>`).join('');
+}
+function updateKPIs(){
+  const data=getFilteredMovements();
+  const ingresos=data.filter(m=>m.tipo==='Ingreso').reduce((a,b)=>a+Number(b.total),0);
+  const egresos=data.filter(m=>m.tipo==='Egreso').reduce((a,b)=>a+Number(b.total),0);
+  const cobrar=data.filter(m=>m.tipo==='Ingreso'&&['Pendiente','Vencido','Abonado'].includes(m.estado)).reduce((a,b)=>a+Number(b.total),0);
+  const pagar=data.filter(m=>m.tipo==='Egreso'&&['Pendiente','Vencido','Abonado'].includes(m.estado)).reduce((a,b)=>a+Number(b.total),0);
+  const pendientes=movimientos.filter(m=>m.sync!=='ok').length;
+  kpiIngresos.textContent=formatCLP(ingresos); kpiEgresos.textContent=formatCLP(egresos); kpiResultado.textContent=formatCLP(ingresos-egresos); kpiCobrar.textContent=formatCLP(cobrar); kpiPagar.textContent=formatCLP(pagar); kpiPendientes.textContent=String(pendientes);
+}
+function renderResumen(){
+  const data=getFilteredMovements(), byCat={};
+  data.forEach(m=>{ if(!byCat[m.categoria]) byCat[m.categoria]={ing:0,egr:0}; if(m.tipo==='Ingreso') byCat[m.categoria].ing+=Number(m.total); else byCat[m.categoria].egr+=Number(m.total); });
+  const rows=Object.entries(byCat).map(([cat,v])=>({cat,ing:v.ing,egr:v.egr,neto:v.ing-v.egr})).sort((a,b)=>Math.abs(b.neto)-Math.abs(a.neto));
+  resumenCategoria.innerHTML=!rows.length?'<div class="mini-note">Aún no hay datos para construir el resumen.</div>':rows.slice(0,8).map(r=>{ const max=Math.max(...rows.map(x=>Math.abs(x.neto)),1), width=Math.min(100,25+Math.abs(r.neto)/max*75), color=r.neto>=0?'linear-gradient(90deg,#2c7be5,#13b0a5)':'linear-gradient(90deg,#e67d22,#d64545)'; return `<div style="margin-bottom:14px;padding:14px;border:1px solid #edf2f7;border-radius:16px;background:#fbfdff"><div style="display:flex;justify-content:space-between"><strong>${r.cat}</strong><span style="color:#5e718a">${formatCLP(r.neto)}</span></div><div style="height:10px;background:#edf3fb;border-radius:999px;margin-top:10px;overflow:hidden"><div style="height:10px;width:${width}%;background:${color};border-radius:999px"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;color:#6a7f97;margin-top:8px"><span>Ingresos: ${formatCLP(r.ing)}</span><span>Egresos: ${formatCLP(r.egr)}</span></div></div>`; }).join('');
+}
+function drawAxes(ctx,w,h,p){ ctx.strokeStyle='#d8e2ef'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p,p); ctx.lineTo(p,h-p); ctx.lineTo(w-p,h-p); ctx.stroke(); }
+function clearCanvas(c){ const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); return ctx; }
+function drawCategoryChart(obj){
+  const c=chartCategorias, ctx=clearCanvas(c), w=c.width,h=c.height,p=40; drawAxes(ctx,w,h,p);
+  const labels=Object.keys(obj), values=Object.values(obj); if(!labels.length){ ctx.fillStyle='#69809c'; ctx.font='14px Segoe UI'; ctx.fillText('Sin datos para el filtro aplicado',50,130); return; }
+  const maxVal=Math.max(...values.map(v=>Math.abs(v)),1), area=w-p*2, slot=area/labels.length, bw=Math.min(46,slot*.56), base=h-p;
+  labels.forEach((label,i)=>{ const x=p+i*slot+(slot-bw)/2, barH=(Math.abs(values[i])/maxVal)*(h-p*2-20), y=base-barH, g=ctx.createLinearGradient(0,y,0,base); g.addColorStop(0,'#2c7be5'); g.addColorStop(1,'#13b0a5'); ctx.fillStyle=g; ctx.fillRect(x,y,bw,barH); ctx.fillStyle='#58708b'; ctx.font='11px Segoe UI'; const short=label.length>13?label.slice(0,12)+'…':label; ctx.save(); ctx.translate(x+bw/2,base+14); ctx.rotate(-0.35); ctx.textAlign='right'; ctx.fillText(short,0,0); ctx.restore(); });
+}
+function drawMonthlyChart(obj){
+  const c=chartMensual, ctx=clearCanvas(c), w=c.width,h=c.height,p=40; drawAxes(ctx,w,h,p);
+  const labels=Object.keys(obj).sort(), values=labels.map(k=>obj[k]); if(!labels.length){ ctx.fillStyle='#69809c'; ctx.font='14px Segoe UI'; ctx.fillText('Sin datos para el filtro aplicado',50,130); return; }
+  const maxVal=Math.max(...values.map(v=>Math.abs(v)),1), step=labels.length===1?0:(w-p*2)/(labels.length-1);
+  ctx.beginPath(); ctx.lineWidth=3; ctx.strokeStyle='#13b0a5'; values.forEach((v,i)=>{ const x=p+i*step, y=(h-p)-(Math.abs(v)/maxVal)*(h-p*2-20); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke();
+  values.forEach((v,i)=>{ const x=p+i*step, y=(h-p)-(Math.abs(v)/maxVal)*(h-p*2-20); ctx.fillStyle='#13b0a5'; ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#58708b'; ctx.font='11px Segoe UI'; ctx.fillText(labels[i],x-18,h-18); });
+}
+function drawTypeChart(ing,egr){
+  const c=chartTipo, ctx=clearCanvas(c), w=c.width,h=c.height,total=ing+egr; if(total<=0){ ctx.fillStyle='#69809c'; ctx.font='14px Segoe UI'; ctx.fillText('Sin datos para el filtro aplicado',50,130); return; }
+  const cx=w/2, cy=h/2, radius=82, inner=48, ang=(ing/total)*Math.PI*2;
+  ctx.lineWidth=radius-inner; ctx.beginPath(); ctx.strokeStyle='#1d9b5f'; ctx.arc(cx,cy,(radius+inner)/2,-Math.PI/2,-Math.PI/2+ang); ctx.stroke();
+  ctx.beginPath(); ctx.strokeStyle='#d64545'; ctx.arc(cx,cy,(radius+inner)/2,-Math.PI/2+ang,Math.PI*1.5); ctx.stroke();
+  ctx.fillStyle='#1c2f45'; ctx.font='700 14px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Total filtrado',cx,cy-6); ctx.font='800 16px Segoe UI'; ctx.fillText(formatCLP(total),cx,cy+18);
+}
+function renderCharts(){
+  const data=getFilteredMovements(), byCat={}, byMonth={}; let ing=0,egr=0;
+  data.forEach(m=>{ const sign=m.tipo==='Ingreso'?1:-1; byCat[m.categoria]=(byCat[m.categoria]||0)+Number(m.total)*sign; const mes=(m.fecha||'').slice(0,7)||'Sin fecha'; byMonth[mes]=(byMonth[mes]||0)+Number(m.total)*sign; if(m.tipo==='Ingreso') ing+=Number(m.total); else egr+=Number(m.total); });
+  drawCategoryChart(byCat); drawMonthlyChart(byMonth); drawTypeChart(ing,egr);
+}
+function refreshAll(){ buildCategoryFilter(); renderTable(); updateKPIs(); renderResumen(); renderCharts(); }
+resetForm(); refreshAll();
+</script>
+</body>
+</html>
